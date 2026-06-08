@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="theme-color" content="#ffffff">
+    <title>Einkaufsliste</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        #splash-screen {
+            position: fixed;
+            inset: 0;
+            background: #F2F2F7;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            cursor: pointer;
+        }
+
+        #splash-card {
+            width: 136px;
+            height: 136px;
+            border-radius: 30px;
+            overflow: hidden;
+            box-shadow:
+                0 2px 6px rgba(0, 0, 0, 0.06),
+                0 10px 28px rgba(0, 0, 0, 0.13),
+                0 24px 60px rgba(0, 0, 0, 0.14);
+            animation: cardIn 0.62s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+            will-change: transform, opacity;
+        }
+        #splash-card img {
+            width: 100%;
+            height: 100%;
+            display: block;
+            -webkit-user-drag: none;
+            user-select: none;
+        }
+
+        @keyframes cardIn {
+            from {
+                transform: scale(0.15);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        #splash-title {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+            font-size: 23px;
+            font-weight: 700;
+            color: #1C1C1E;
+            letter-spacing: -0.4px;
+            margin: 0;
+            opacity: 0;
+            animation: titleIn 0.4s ease 0.46s both;
+        }
+        @keyframes titleIn {
+            from { transform: translateY(7px); opacity: 0; }
+            to   { transform: translateY(0);   opacity: 1; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            #splash-card  { animation: none; opacity: 1; transform: none; }
+            #splash-title { animation: none; opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ═══════════════ SPLASH SCREEN ═══════════════ -->
+    <div id="splash-screen">
+        <div id="splash-card">
+            <img src="apple-touch-icon.png" alt="">
+        </div>
+        <p id="splash-title">Einkaufsliste</p>
+    </div>
+    <script>
+        (function () {
+            var s  = document.getElementById('splash-screen');
+            var card  = document.getElementById('splash-card');
+            var title = document.getElementById('splash-title');
+            if (!s) return;
+            if (sessionStorage.getItem('splashDone')) { s.style.display = 'none'; return; }
+
+            function dismiss() {
+                /* iOS-style launch: icon zooms forward + fades, screen fades out */
+                card.style.transition  = 'transform 0.38s cubic-bezier(0.4,0,1,1), opacity 0.36s ease';
+                card.style.transform   = 'scale(1.18)';
+                card.style.opacity     = '0';
+
+                title.style.transition = 'opacity 0.26s ease';
+                title.style.opacity    = '0';
+
+                s.style.transition     = 'opacity 0.38s ease 0.07s';
+                s.style.opacity        = '0';
+
+                setTimeout(function () {
+                    s.style.display = 'none';
+                    sessionStorage.setItem('splashDone', '1');
+                }, 480);
+            }
+
+            s.addEventListener('click', dismiss);
+            setTimeout(dismiss, 2600);
+        })();
+    </script>
+    <!-- ═══════════════ END SPLASH ═══════════════════ -->
+
+    <div class="app-container">
+        <div class="header-actions">
+            <button class="logout-btn" id="shareAccountBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="18" cy="5" r="3"></circle>
+                    <circle cx="6" cy="12" r="3"></circle>
+                    <circle cx="18" cy="19" r="3"></circle>
+                    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                    <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                </svg>
+                Teilen
+            </button>
+            <button class="logout-btn" id="logoutBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                    <polyline points="16 17 21 12 16 7"></polyline>
+                    <line x1="21" y1="12" x2="9" y2="12"></line>
+                </svg>
+                Abmelden
+            </button>
+        </div>
+        <header class="app-header">
+            <div class="header-icon">
+                <div class="header-app-icon">
+                    <img src="apple-touch-icon.png" alt="">
+                </div>
+            </div>
+            <h1>Einkaufsliste</h1>
+            <p class="subtitle">Organisiere deine Einkäufe einfach und schnell</p>
+        </header>
+
+        <main class="main-content">
+            <div class="action-buttons">
+                <button class="btn btn-primary" id="newListBtn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    Neue Liste erstellen
+                </button>
+                <button class="btn btn-feedback" id="feedbackBtn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                    </svg>
+                    Feedback geben – ich freue mich!
+                </button>
+            </div>
+
+            <div class="recent-lists" id="recentLists">
+                <h2>Meine Listen</h2>
+                <div class="lists-container" id="listsContainer"></div>
+            </div>
+        </main>
+    </div>
+
+    <div class="modal-overlay" id="newListModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Neue Einkaufsliste erstellen</h2>
+            </div>
+            <div class="modal-body">
+                <div class="input-group">
+                    <label for="listNameInput">Name der Liste</label>
+                    <input type="text" id="listNameInput" placeholder="z.B. Wocheneinkauf" autocomplete="off">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-cancel" id="cancelNewList">Abbrechen</button>
+                <button class="btn btn-confirm" id="confirmNewList">Erstellen</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="selectListModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Liste auswählen</h2>
+            </div>
+            <div class="modal-body">
+                <div class="select-lists-container" id="selectListsContainer"></div>
+                <p class="no-lists-message" id="noListsMessage">Keine Listen vorhanden. Erstelle zuerst eine neue Liste.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-cancel" id="cancelSelectList">Abbrechen</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="shareAccountModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Konto teilen</h2>
+            </div>
+            <div class="modal-body">
+                <p style="color:var(--text-secondary);font-size:14px;margin-bottom:16px;text-align:center;line-height:1.5;">
+                    Deine Familie bekommt eine Nachricht mit Benutzername, Passwort und dem Link zur App – und kann sich sofort anmelden.
+                </p>
+
+                <!-- Vorschau der Nachricht -->
+                <div class="share-preview-box">
+                    <p class="share-preview-label">Was gesendet wird:</p>
+                    <p class="share-preview-text" id="sharePreviewText"></p>
+                </div>
+
+                <!-- Passwort eingeben -->
+                <div class="input-group" style="margin-top:14px;">
+                    <label for="sharePasswordInput">Dein Passwort (zum Teilen)</label>
+                    <input type="password" id="sharePasswordInput" placeholder="Passwort eingeben…" autocomplete="current-password">
+                </div>
+                <p id="sharePasswordError" style="color:var(--danger);font-size:13px;margin-top:6px;display:none;">Bitte Passwort eingeben.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-cancel" id="closeShareAccount">Abbrechen</button>
+                <button class="btn btn-primary" id="doShareAccount">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="18" cy="5" r="3"></circle>
+                        <circle cx="6" cy="12" r="3"></circle>
+                        <circle cx="18" cy="19" r="3"></circle>
+                        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                    </svg>
+                    Teilen
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="homeDeleteModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Liste löschen?</h2>
+            </div>
+            <div class="modal-body">
+                <p style="color:var(--text-secondary);font-size:15px;">Die Liste wird unwiderruflich gelöscht.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-cancel" id="homeDeleteCancel">Abbrechen</button>
+                <button class="btn btn-danger" id="homeDeleteConfirm">Löschen</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="feedbackModal">
+        <div class="modal">
+            <!-- Eingabe-Seite -->
+            <div id="feedbackInputState">
+                <div class="modal-header">
+                    <h2>Feedback geben</h2>
+                    <p style="font-size:14px;color:var(--text-secondary);margin-top:6px;line-height:1.5;">
+                        Ich freue mich sehr über jede Rückmeldung – egal ob Idee, Lob oder Kritik. Danke! 😊
+                    </p>
+                </div>
+                <div class="modal-body">
+                    <div class="input-group">
+                        <label for="feedbackTextarea">Deine Nachricht</label>
+                        <textarea id="feedbackTextarea" rows="5" placeholder="Was gefällt dir? Was könnte besser sein? Hast du eine Idee?" style="resize:vertical;min-height:120px;"></textarea>
+                    </div>
+                    <p id="feedbackError" style="color:var(--danger);font-size:13px;margin-top:8px;display:none;">Bitte schreib eine kurze Nachricht.</p>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-cancel" id="closeFeedback">Abbrechen</button>
+                    <button class="btn btn-primary" id="sendFeedback">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="22" y1="2" x2="11" y2="13"></line>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                        </svg>
+                        Absenden
+                    </button>
+                </div>
+            </div>
+
+            <!-- Danke-Seite -->
+            <div id="feedbackThanksState" style="display:none;">
+                <div class="modal-body" style="text-align:center;padding:40px 24px;">
+                    <div class="feedback-check-wrap" id="feedbackCheckWrap">
+                        <svg class="feedback-check" viewBox="0 0 52 52">
+                            <circle class="feedback-check-circle" cx="26" cy="26" r="25" fill="none"/>
+                            <path class="feedback-check-tick" fill="none" d="M14 27 l8 8 l16-16"/>
+                        </svg>
+                    </div>
+                    <h2 style="margin-top:20px;font-size:22px;font-weight:700;">Vielen Dank!</h2>
+                    <p style="color:var(--text-secondary);font-size:15px;margin-top:8px;line-height:1.6;">
+                        Dein Feedback wurde gesendet.<br>Ich schaue es mir so bald wie möglich an. 🙏
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- EmailJS SDK – für Feedback-Versand -->
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <script type="module" src="script.js"></script>
+</body>
+</html>
